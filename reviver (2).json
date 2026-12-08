@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" G ", "GRG", " G "],
+  "key": { "G": "minecraft:gold_ingot", "R": "minecraft:redstone" },
+  "result": { "id": "stickmen:reviver", "count": 2 }
+}

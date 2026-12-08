@@ -1,0 +1,17 @@
+license="MIT"
+
+[[mods]]
+modId="stickmen"
+version="1.0.0"
+displayName="Стикмены"
+description="Стикмены из белого портала, понимают русскую речь и отвечают жестами."
+
+[[dependencies.stickmen]]
+modId="minecraft"
+type="required"
+versionRange="[26.3]"
+
+[[dependencies.stickmen]]
+modId="neoforge"
+type="required"
+versionRange="[26.3.0,)"
