@@ -9,20 +9,24 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 
 /** Инструмент в правой руке. */
 public class HeldToolLayer extends RenderLayer<StickmanState, StickmanModel> {
-    public HeldToolLayer(RenderLayerParent<StickmanState, StickmanModel> parent) {
+    private final boolean left;
+
+    public HeldToolLayer(RenderLayerParent<StickmanState, StickmanModel> parent, boolean left) {
         super(parent);
+        this.left = left;
     }
 
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector collector, int light, StickmanState state,
                        float yRot, float xRot) {
-        if (state.held.isEmpty()) return;
+        var item = left ? state.offhand : state.held;
+        if (item.isEmpty()) return;
         pose.pushPose();
-        getParentModel().rightArm().translateAndRotate(pose);
-        pose.mulPose(Axis.XP.rotationDegrees(-90));
-        pose.mulPose(Axis.YP.rotationDegrees(180));
+        (left ? getParentModel().leftArm() : getParentModel().rightArm()).translateAndRotate(pose);
+        Quads.rotate(pose, Axis.XP.rotationDegrees(-90));
+        Quads.rotate(pose, Axis.YP.rotationDegrees(180));
         pose.translate(0, 0.125, -0.625);
-        state.held.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
+        item.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
     }
 }

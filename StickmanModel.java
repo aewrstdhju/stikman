@@ -29,6 +29,10 @@ public class StickmanModel extends EntityModel<StickmanState> {
         return rightArm;
     }
 
+    public ModelPart leftArm() {
+        return leftArm;
+    }
+
     public static LayerDefinition createLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition p = mesh.getRoot();
@@ -121,6 +125,18 @@ public class StickmanModel extends EntityModel<StickmanState> {
                 head.xRot = 0.7F;
                 rightArm.zRot = 0.05F;
                 leftArm.zRot = -0.05F;
+            }
+            default -> {}
+        }
+        switch (s.arm) {
+            case 1 -> rightArm.xRot = -1.7F + Mth.sin(s.ageInTicks * 1.3F) * 0.15F; // ест
+            case 2 -> { // натягивает лук
+                rightArm.xRot = -1.57F;
+                leftArm.xRot = -1.57F;
+            }
+            case 3 -> { // щит
+                leftArm.xRot = -1.2F;
+                leftArm.zRot = -0.1F;
             }
             default -> {}
         }

@@ -35,7 +35,7 @@ public class PortalRenderer extends EntityRenderer<PortalEntity, PortalRenderer.
         float size = Mth.clamp(Math.min(state.ageInTicks / 30F, (220 - state.ageInTicks) / 20F), 0, 1);
         pose.pushPose();
         pose.translate(0, 1.2, 0);
-        pose.mulPose(Axis.YP.rotationDegrees(-state.yaw));
+        Quads.rotate(pose, Axis.YP.rotationDegrees(-state.yaw));
         int steps = 32;
         for (int i = 0; i < steps; i++) {
             float a = Mth.TWO_PI * i / steps, b = Mth.TWO_PI * (i + 1) / steps;

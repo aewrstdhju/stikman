@@ -12,6 +12,11 @@ final class Quads {
     static final Identifier WHITE =
             Identifier.fromNamespaceAndPath(StickmenMod.ID, "textures/entity/white.png");
 
+    /** PoseStack принимает матрицы, а не кватернионы. */
+    static void rotate(PoseStack stack, org.joml.Quaternionfc rotation) {
+        stack.mulPose(new org.joml.Matrix4f().rotation(rotation));
+    }
+
     /** Четыре угла по кругу: x, y. Рисуется с обеих сторон. */
     static void draw(PoseStack stack, SubmitNodeCollector collector, int color, float z, float... xy) {
         collector.submitCustomGeometry(stack, RenderTypes.text(WHITE), (pose, consumer) -> {

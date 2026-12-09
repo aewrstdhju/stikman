@@ -27,7 +27,8 @@ public class StickmanRenderer extends MobRenderer<StickmanEntity, StickmanState,
     public StickmanRenderer(EntityRendererProvider.Context context) {
         super(context, new StickmanModel(context.bakeLayer(StickmanModel.LAYER)), 0.4F);
         items = context.getItemModelResolver();
-        addLayer(new HeldToolLayer(this));
+        addLayer(new HeldToolLayer(this, false));
+        addLayer(new HeldToolLayer(this, true));
     }
 
     @Override
@@ -42,19 +43,24 @@ public class StickmanRenderer extends MobRenderer<StickmanEntity, StickmanState,
         state.gesture = entity.gesture();
         state.downed = entity.isDowned();
         state.swinging = entity.isArmSwinging();
+        state.food = entity.food();
+        state.healthFraction = Math.max(0F, Math.min(1F, entity.getHealth() / entity.getMaxHealth()));
+        state.arm = entity.arm();
+        items.updateForTopItem(state.offhand, entity.getOffhandItem(), ItemDisplayContext.THIRD_PERSON_LEFT_HAND,
+                entity.level(), entity, entity.getId());
         items.updateForTopItem(state.held, entity.getMainHandItem(), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                 entity.level(), entity, entity.getId());
 
         state.thoughts.clear();
         for (String entry : entity.needsText().split(";")) {
             String[] pair = entry.split(":");
-            if (pair.length < 2) continue;
+            if (pair[0].isEmpty()) continue;
             int id = Integer.parseInt(pair[0]);
-            ItemStack stack = new ItemStack(id >= 100
-                    ? StickmanEntity.PICKAXES[id - 100] : House.needs().get(id).icon());
+            ItemStack stack = new ItemStack(id >= 200 ? StickmanEntity.FOODS[id - 200]
+                    : id >= 100 ? StickmanEntity.PICKAXES[id - 100] : House.needs().get(id).icon());
             ItemStackRenderState icon = new ItemStackRenderState();
             items.updateForTopItem(icon, stack, ItemDisplayContext.GUI, entity.level(), entity, entity.getId());
-            state.thoughts.add(new StickmanState.Thought(icon, pair[1]));
+            state.thoughts.add(new StickmanState.Thought(icon, pair.length > 1 ? pair[1] : ""));
         }
     }
 
@@ -79,20 +85,21 @@ public class StickmanRenderer extends MobRenderer<StickmanEntity, StickmanState,
         if (state.downed) {
             // лежит на спине
             pose.translate(0, 0.08, 0.9);
-            pose.mulPose(Axis.XP.rotationDegrees(-90));
+            Quads.rotate(pose, Axis.XP.rotationDegrees(-90));
         }
     }
 
     @Override
     public void submit(StickmanState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         super.submit(state, pose, collector, camera);
+        if (!state.downed) bars(state, pose, collector, camera);
         if (state.thoughts.isEmpty()) return;
 
         int count = state.thoughts.size();
         float width = Math.min(3, count) * 0.6F, height = (count + 2) / 3 * 0.42F;
         pose.pushPose();
         pose.translate(0, 2.75, 0);
-        pose.mulPose(camera.orientation); // x вправо, y вверх, z к камере
+        Quads.rotate(pose, camera.orientation); // x вправо, y вверх, z к камере
 
         // облачко и два пузырька под ним
         Quads.rect(pose, collector, 0xFFFFFFFF, -0.2F, -width / 2 - 0.1F, 0, width / 2 + 0.1F, height);
@@ -113,6 +120,23 @@ public class StickmanRenderer extends MobRenderer<StickmanEntity, StickmanState,
 
             number(pose, collector, thought.count(), x + 0.14F, y - 0.06F);
         }
+        pose.popPose();
+    }
+
+    /** Шкала голода (10 делений по 2 единицы) и полоска здоровья над головой. */
+    private static void bars(StickmanState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        pose.pushPose();
+        pose.translate(0, 2.32, 0);
+        Quads.rotate(pose, camera.orientation);
+        float step = 0.08F, left = -5 * step;
+        for (int i = 0; i < 10; i++) {
+            float x = left + i * step;
+            Quads.rect(pose, collector, 0xFF2A2018, 0F, x, 0F, x + 0.07F, 0.07F);
+            float fill = Math.max(0F, Math.min(1F, (state.food - 2 * i) / 2F));
+            if (fill > 0F) Quads.rect(pose, collector, 0xFFE6A23C, 0.01F, x, 0F, x + 0.07F * fill, 0.07F);
+        }
+        Quads.rect(pose, collector, 0xFF301010, 0F, left, -0.07F, -left, -0.03F);
+        Quads.rect(pose, collector, 0xFFD03030, 0.01F, left, -0.07F, left + (-2 * left) * state.healthFraction, -0.03F);
         pose.popPose();
     }
 

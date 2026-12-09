@@ -15,6 +15,10 @@ public class StickmanState extends LivingEntityRenderState {
     public Gesture gesture = Gesture.IDLE;
     public boolean downed;
     public boolean swinging;
+    public int food;
+    public float healthFraction;
+    public int arm;
+    public final ItemStackRenderState offhand = new ItemStackRenderState();
     public final ItemStackRenderState held = new ItemStackRenderState();
     public final List<Thought> thoughts = new ArrayList<>();
 }
